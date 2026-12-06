@@ -23,6 +23,8 @@ const HEADER_HEIGHT = 34
 const CELL_PADDING = 6
 const INK = rgb(0.11, 0.11, 0.13)
 const LINE = rgb(0.35, 0.35, 0.4)
+/** Default look of an empty cell; the final style is chosen in J5. */
+const EMPTY_FILL = rgb(0.88, 0.88, 0.9)
 
 /** Builds the cards PDF: A4 portrait, 2 cards per page, fonts embedded in full (pdf-lib subsetting drops glyphs of Inter). */
 export async function buildCardsPdf(cards: readonly Card[], fonts: PdfFonts, options: PdfOptions): Promise<Uint8Array> {
@@ -77,7 +79,15 @@ function drawCard(page: PDFPage, card: Card, box: Box, regular: PDFFont, bold: P
       const element = card.rows[r][c]
       const x = box.x + c * cellWidth
       const y = gridTop - (r + 1) * cellHeight
-      page.drawRectangle({ x, y, width: cellWidth, height: cellHeight, borderColor: LINE, borderWidth: 0.75 })
+      page.drawRectangle({
+        x,
+        y,
+        width: cellWidth,
+        height: cellHeight,
+        borderColor: LINE,
+        borderWidth: 0.75,
+        color: element ? undefined : EMPTY_FILL,
+      })
       if (!element) continue
       drawCellText(page, element.label, x, y, cellWidth, cellHeight, regular)
     }
