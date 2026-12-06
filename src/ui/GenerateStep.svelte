@@ -1,6 +1,7 @@
 <script lang="ts">
   import { GenerationError, LIMITS, generateCards, validateInput } from '../generator/generate'
   import { FORMATS, filledCellCount, gridLayout, type GridFormat } from '../generator/layout'
+  import { formatDuration, simulateGames, type MilestoneStats, type SimulationResult } from '../generator/simulate'
   import type { Card, Track } from '../generator/types'
   import CardView from './CardView.svelte'
   import { browserStore, saveGeneration, type GenerationSettings } from './storage'
@@ -27,6 +28,27 @@
   let error = $state('')
   let exporting = $state(false)
 
+  /** Seconds of each track played during the game. */
+  let extractSeconds = $state(30)
+  let simulation = $state<SimulationResult | undefined>(undefined)
+  const milestones = $derived(
+    simulation
+      ? [
+          { label: 'Première quine', stats: simulation.quine },
+          { label: 'Première double quine', stats: simulation.doubleQuine },
+          { label: 'Premier carton plein', stats: simulation.fullCard },
+        ]
+      : [],
+  )
+
+  function milestoneText(stats: MilestoneStats): string {
+    if (stats.medianTracks === undefined) return 'souvent pas atteint avant la fin de la playlist'
+    const text = `vers ${formatDuration(stats.medianTracks * extractSeconds)} (${stats.medianTracks}e morceau)`
+    return stats.reachedRatio < 0.95
+      ? `${text}, mais pas atteint dans ${Math.round((1 - stats.reachedRatio) * 100)} % des parties`
+      : text
+  }
+
   const validation = $derived(validateInput(tracks, cardCount, { format, emptyCells }))
   const layout = $derived(gridLayout(format, emptyCells))
   const formatIds = Object.keys(FORMATS) as GridFormat[]
@@ -35,6 +57,8 @@
     error = ''
     try {
       cards = generateCards({ tracks, cardCount, seed, format, emptyCells })
+      // Seeded simulation of 200 games on these cards (a few milliseconds).
+      simulation = simulateGames(cards, tracks, seed)
       // Kept to show a card by its number later, in this browser.
       const store = browserStore()
       if (store) {
@@ -42,6 +66,7 @@
       }
     } catch (e) {
       cards = []
+      simulation = undefined
       error = e instanceof GenerationError ? e.message : String(e)
     }
   }
@@ -125,6 +150,19 @@
         {exporting ? 'Préparation du PDF…' : 'Télécharger le PDF (2 cartons par page)'}
       </button>
     </div>
+    <div class="duration">
+      <h3>Durée estimée</h3>
+      <div class="extract">
+        Extraits de
+        <label class="checkbox"><input type="radio" bind:group={extractSeconds} value={30} /> 30 s</label>
+        <label class="checkbox"><input type="radio" bind:group={extractSeconds} value={60} /> 1 min</label>
+      </div>
+      <ul>
+        <li>Playlist entière : {formatDuration(tracks.length * extractSeconds)} ({tracks.length} morceaux)</li>
+        {#each milestones as m (m.label)}<li>{m.label} : {milestoneText(m.stats)}</li>{/each}
+      </ul>
+      <p class="hint">Médianes sur 200 parties simulées avec ces cartons, tous en jeu.</p>
+    </div>
     <div class="preview">
       {#each cards as card (card.number)}
         <CardView {card} title={TITLE} />
@@ -167,6 +205,26 @@
     gap: 1rem;
     flex-wrap: wrap;
     margin: 1.5rem 0 1rem;
+  }
+  .duration {
+    margin-bottom: 1.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #e0dce8;
+    border-radius: 8px;
+  }
+  .duration h3 {
+    margin: 0 0 0.5rem;
+  }
+  .extract {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .extract label {
+    font-weight: normal;
+  }
+  .duration ul {
+    margin: 0.5rem 0 0;
   }
   .preview {
     display: flex;
