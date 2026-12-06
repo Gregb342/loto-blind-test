@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ParsedLine } from '../import/pasted-text'
+  import GameMasterView from './GameMasterView.svelte'
   import GenerateStep from './GenerateStep.svelte'
   import PasteStep from './PasteStep.svelte'
   import ReviewStep from './ReviewStep.svelte'
@@ -16,6 +17,8 @@
   let rows = $state<TrackRow[]>(resumed ? saved!.tracks.map((t) => makeRow(t)) : [])
   let settings = $state<GenerationSettings | undefined>(saved?.settings)
   let showResumed = $state(resumed)
+  let view = $state<'make' | 'game-master'>('make')
+  const TITLE = 'Loto Blind Test'
 
   // Saves the list and the settings on every change, in this browser only.
   $effect(() => {
@@ -41,8 +44,17 @@
   <header>
     <h1>Loto Blind Test</h1>
     <p class="hint">Des cartons de loto dont les cases sont les titres et les artistes de votre playlist.</p>
+    <nav>
+      <button class:secondary={view !== 'make'} onclick={() => (view = 'make')}>Créer des cartons</button>
+      <button class:secondary={view !== 'game-master'} onclick={() => (view = 'game-master')}>
+        Afficher un carton (MJ)
+      </button>
+    </nav>
   </header>
 
+  {#if view === 'game-master'}
+    <GameMasterView title={TITLE} />
+  {:else}
   {#if showResumed}
     <div class="resumed">
       <span>Liste et réglages repris de votre dernière visite ({rows.length} morceau{rows.length > 1 ? 'x' : ''}).</span>
@@ -57,6 +69,7 @@
   {:else}
     <GenerateStep tracks={$state.snapshot(rows)} bind:settings onback={() => (step = 'review')} />
   {/if}
+  {/if}
 </main>
 
 <style>
@@ -67,6 +80,11 @@
   }
   header {
     margin-bottom: 1.5rem;
+  }
+  nav {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
   }
   .resumed {
     display: flex;
