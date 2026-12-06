@@ -64,7 +64,7 @@
           </td>
         </tr>
         {#if !row.split}
-          <tr class="note"><td></td><td colspan="3">Pas de séparateur « - » sur cette ligne : précisez l'artiste.</td></tr>
+          <tr class="note"><td></td><td colspan="3">Pas de séparateur « - » : vérifiez l'artiste.</td></tr>
         {:else if duplicates.has(row.key)}
           <tr class="note"><td></td><td colspan="3">Doublon d'une ligne précédente.</td></tr>
         {/if}
