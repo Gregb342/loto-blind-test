@@ -13,7 +13,9 @@
   const saved = store ? loadSession(store) : undefined
   const resumed = (saved?.tracks.length ?? 0) > 0
 
-  let step = $state<Step>(resumed ? 'review' : 'paste')
+  // Back from the Spotify sign-in page: show the import step, where the sign-in completes.
+  const spotifyCallback = /[?&](code|error)=/.test(location.search)
+  let step = $state<Step>(resumed && !spotifyCallback ? 'review' : 'paste')
   let rows = $state<TrackRow[]>(resumed ? saved!.tracks.map((t) => makeRow(t)) : [])
   let settings = $state<GenerationSettings | undefined>(saved?.settings)
   let showResumed = $state(resumed)
