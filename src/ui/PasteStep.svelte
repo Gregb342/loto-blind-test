@@ -2,6 +2,7 @@
   import { parsePastedText, type ParsedLine } from '../import/pasted-text'
   import CsvImport from './CsvImport.svelte'
   import SpotifyImport from './SpotifyImport.svelte'
+  import YouTubeImport from './YouTubeImport.svelte'
 
   let { onparsed }: { onparsed: (lines: ParsedLine[]) => void } = $props()
   let text = $state('')
@@ -24,6 +25,8 @@
 </section>
 
 <SpotifyImport onimported={(tracks) => onparsed(tracks.map((t) => ({ ...t, split: true })))} />
+
+<YouTubeImport onimported={onparsed} />
 
 <CsvImport onimported={(tracks) => onparsed(tracks.map((t) => ({ ...t, split: true })))} />
 
