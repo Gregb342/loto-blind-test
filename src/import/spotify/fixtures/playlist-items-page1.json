@@ -1,0 +1,14 @@
+{
+  "href": "https://api.spotify.com/v1/playlists/37i9dQZF1DXcBWIGoYBM5M/items?offset=0&limit=50",
+  "limit": 50,
+  "next": "https://api.spotify.com/v1/playlists/37i9dQZF1DXcBWIGoYBM5M/items?offset=50&limit=50",
+  "offset": 0,
+  "previous": null,
+  "total": 6,
+  "items": [
+    { "added_at": "2026-11-30T20:00:00Z", "is_local": false, "item": { "type": "track", "name": "Starlight", "artists": [{ "name": "Muse" }] } },
+    { "added_at": "2026-11-30T20:00:00Z", "is_local": false, "item": { "type": "track", "name": "Bohemian Rhapsody - Remastered 2011", "artists": [{ "name": "Queen" }] } },
+    { "added_at": "2026-11-30T20:00:00Z", "is_local": false, "item": { "type": "track", "name": "Get Lucky (feat. Pharrell Williams and Nile Rodgers) - Radio Edit", "artists": [{ "name": "Daft Punk" }, { "name": "Pharrell Williams" }, { "name": "Nile Rodgers" }] } },
+    { "added_at": "2026-11-30T20:00:00Z", "is_local": false, "item": { "type": "episode", "name": "Le Code a changé", "show": { "name": "France Inter" } } }
+  ]
+}

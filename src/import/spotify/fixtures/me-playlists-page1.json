@@ -1,0 +1,28 @@
+{
+  "href": "https://api.spotify.com/v1/me/playlists?offset=0&limit=50",
+  "limit": 50,
+  "next": "https://api.spotify.com/v1/me/playlists?offset=50&limit=50",
+  "offset": 0,
+  "previous": null,
+  "total": 3,
+  "items": [
+    {
+      "collaborative": false,
+      "id": "37i9dQZF1DXcBWIGoYBM5M",
+      "name": "Soirée loto",
+      "owner": { "id": "gregoire", "display_name": "Grégoire", "type": "user" },
+      "public": false,
+      "items": { "href": "https://api.spotify.com/v1/playlists/37i9dQZF1DXcBWIGoYBM5M/items", "total": 58 },
+      "type": "playlist"
+    },
+    {
+      "collaborative": false,
+      "id": "followedPlaylist01",
+      "name": "Top 50 France",
+      "owner": { "id": "spotify", "display_name": "Spotify", "type": "user" },
+      "public": true,
+      "items": { "href": "https://api.spotify.com/v1/playlists/followedPlaylist01/items", "total": 50 },
+      "type": "playlist"
+    }
+  ]
+}

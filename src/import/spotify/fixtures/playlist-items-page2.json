@@ -1,0 +1,13 @@
+{
+  "href": "https://api.spotify.com/v1/playlists/37i9dQZF1DXcBWIGoYBM5M/items?offset=50&limit=50",
+  "limit": 50,
+  "next": null,
+  "offset": 50,
+  "previous": "https://api.spotify.com/v1/playlists/37i9dQZF1DXcBWIGoYBM5M/items?offset=0&limit=50",
+  "total": 6,
+  "items": [
+    { "added_at": "2026-11-30T20:00:00Z", "is_local": true, "item": { "type": "track", "name": "Ma démo", "artists": [{ "name": "" }] } },
+    { "added_at": null, "is_local": false, "item": null },
+    { "added_at": "2016-01-01T00:00:00Z", "is_local": false, "track": { "type": "track", "name": "Alors on danse", "artists": [{ "name": "Stromae" }] } }
+  ]
+}

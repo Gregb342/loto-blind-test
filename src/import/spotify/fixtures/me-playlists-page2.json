@@ -1,0 +1,19 @@
+{
+  "href": "https://api.spotify.com/v1/me/playlists?offset=50&limit=50",
+  "limit": 50,
+  "next": null,
+  "offset": 50,
+  "previous": "https://api.spotify.com/v1/me/playlists?offset=0&limit=50",
+  "total": 3,
+  "items": [
+    {
+      "collaborative": true,
+      "id": "collabPlaylist01",
+      "name": "Années 80 entre amis",
+      "owner": { "id": "lea", "display_name": "Léa", "type": "user" },
+      "public": false,
+      "tracks": { "href": "https://api.spotify.com/v1/playlists/collabPlaylist01/tracks", "total": 12 },
+      "type": "playlist"
+    }
+  ]
+}
