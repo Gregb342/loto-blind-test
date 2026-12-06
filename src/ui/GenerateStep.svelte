@@ -3,15 +3,26 @@
   import { FORMATS, filledCellCount, gridLayout, type GridFormat } from '../generator/layout'
   import type { Card, Track } from '../generator/types'
   import CardView from './CardView.svelte'
+  import { browserStore, saveGeneration, type GenerationSettings } from './storage'
   import { newSeed } from './tracks'
 
-  let { tracks, onback }: { tracks: readonly Track[]; onback: () => void } = $props()
+  let {
+    tracks,
+    settings = $bindable(),
+    onback,
+  }: { tracks: readonly Track[]; settings: GenerationSettings | undefined; onback: () => void } = $props()
 
   const TITLE = 'Loto Blind Test'
-  let cardCount = $state(50)
-  let format = $state<GridFormat>('4x6')
-  let emptyCells = $state(true)
-  let seed = $state(newSeed())
+  // Starts from the saved settings, if any (read once: this component then owns them).
+  const initial = settings
+  let cardCount = $state(initial?.cardCount ?? 50)
+  let format = $state<GridFormat>(initial?.format ?? '4x6')
+  let emptyCells = $state(initial?.emptyCells ?? true)
+  let seed = $state(initial?.seed ?? newSeed())
+
+  $effect(() => {
+    settings = { format, emptyCells, cardCount, seed }
+  })
   let cards = $state<Card[]>([])
   let error = $state('')
   let exporting = $state(false)
@@ -24,6 +35,11 @@
     error = ''
     try {
       cards = generateCards({ tracks, cardCount, seed, format, emptyCells })
+      // Kept to show a card by its number later, in this browser.
+      const store = browserStore()
+      if (store) {
+        saveGeneration(store, { tracks: tracks.map(({ title, artist }) => ({ title, artist })), format, emptyCells, cardCount, seed, generatedAt: new Date().toISOString() })
+      }
     } catch (e) {
       cards = []
       error = e instanceof GenerationError ? e.message : String(e)
