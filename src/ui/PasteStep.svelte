@@ -1,5 +1,6 @@
 <script lang="ts">
   import { parsePastedText, type ParsedLine } from '../import/pasted-text'
+  import CsvImport from './CsvImport.svelte'
 
   let { onparsed }: { onparsed: (lines: ParsedLine[]) => void } = $props()
   let text = $state('')
@@ -7,7 +8,7 @@
 </script>
 
 <section>
-  <h2>1. Collez votre playlist</h2>
+  <h2>1. Collez votre playlist…</h2>
   <p class="hint">Un morceau par ligne, sous la forme <code>Artiste - Titre</code>.</p>
   <textarea
     bind:value={text}
@@ -20,6 +21,8 @@
     <button disabled={lineCount === 0} onclick={() => onparsed(parsePastedText(text))}>Relire la liste</button>
   </div>
 </section>
+
+<CsvImport onimported={(tracks) => onparsed(tracks.map((t) => ({ ...t, split: true })))} />
 
 <style>
   textarea {
