@@ -4,7 +4,9 @@
 
   let { card, title }: { card: Card; title: string } = $props()
 
-  const CELL = { width: 104, height: 62, padding: 5 }
+  const columns = $derived(card.rows[0]?.length ?? 0)
+  // Narrower cells for 9 columns, so that a card keeps about the same width.
+  const CELL = $derived(columns > 6 ? { width: 74, height: 74, padding: 4 } : { width: 104, height: 62, padding: 5 })
   const FONT = '600 1px system-ui, sans-serif'
   const context = document.createElement('canvas').getContext('2d')!
   context.font = FONT
@@ -25,13 +27,17 @@
     <strong>{title}</strong>
     <span>Carton n° {card.number}</span>
   </header>
-  <div class="grid" style:--columns={card.rows[0]?.length ?? 0}>
+  <div class="grid" style:--columns={columns}>
     {#each card.rows as row, r (r)}
       {#each row as element, c (c)}
-        {@const fitted = fit(element.label)}
-        <div class="cell" style:font-size="{fitted.fontSize}px" style:width="{CELL.width}px" style:height="{CELL.height}px">
-          {#each fitted.lines as line, l (l)}<span>{line}</span>{/each}
-        </div>
+        {#if element}
+          {@const fitted = fit(element.label)}
+          <div class="cell" style:font-size="{fitted.fontSize}px" style:width="{CELL.width}px" style:height="{CELL.height}px">
+            {#each fitted.lines as line, l (l)}<span>{line}</span>{/each}
+          </div>
+        {:else}
+          <div class="cell empty" style:width="{CELL.width}px" style:height="{CELL.height}px"></div>
+        {/if}
       {/each}
     {/each}
   </div>
@@ -66,5 +72,8 @@
     font-weight: 600;
     line-height: 1.15;
     white-space: nowrap;
+  }
+  .cell.empty {
+    background: #e0e0e6;
   }
 </style>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { GenerationError, LIMITS, generateCards, validateInput } from '../generator/generate'
+  import { FORMATS, filledCellCount, gridLayout, type GridFormat } from '../generator/layout'
   import type { Card, Track } from '../generator/types'
   import CardView from './CardView.svelte'
   import { newSeed } from './tracks'
@@ -8,17 +9,21 @@
 
   const TITLE = 'Loto Blind Test'
   let cardCount = $state(50)
+  let format = $state<GridFormat>('4x6')
+  let emptyCells = $state(true)
   let seed = $state(newSeed())
   let cards = $state<Card[]>([])
   let error = $state('')
   let exporting = $state(false)
 
-  const validation = $derived(validateInput(tracks, cardCount))
+  const validation = $derived(validateInput(tracks, cardCount, { format, emptyCells }))
+  const layout = $derived(gridLayout(format, emptyCells))
+  const formatIds = Object.keys(FORMATS) as GridFormat[]
 
   function generate() {
     error = ''
     try {
-      cards = generateCards({ tracks, cardCount, seed })
+      cards = generateCards({ tracks, cardCount, seed, format, emptyCells })
     } catch (e) {
       cards = []
       error = e instanceof GenerationError ? e.message : String(e)
@@ -53,7 +58,23 @@
 
 <section>
   <h2>3. Générez les cartons</h2>
-  <p class="hint">Grille de 4 lignes × 6 colonnes, sans case vide.</p>
+  <div class="settings">
+    <label>
+      Format de grille
+      <select bind:value={format}>
+        {#each formatIds as id (id)}<option value={id}>{FORMATS[id].label}</option>{/each}
+      </select>
+    </label>
+    <label class="checkbox">
+      <input type="checkbox" bind:checked={emptyCells} />
+      Cases vides
+    </label>
+  </div>
+  <p class="hint">
+    {layout.filledPerRow} cases remplies par ligne{emptyCells
+      ? `, ${layout.columns - layout.filledPerRow} vides`
+      : ''} : {filledCellCount(layout)} titres et artistes par carton.
+  </p>
 
   <div class="settings">
     <label>
@@ -108,7 +129,18 @@
     gap: 0.25rem;
     font-weight: 600;
   }
-  label input {
+  label.checkbox {
+    flex-direction: row;
+    align-items: center;
+    align-self: flex-end;
+    gap: 0.5rem;
+    padding-bottom: 0.35rem;
+  }
+  label select {
+    font: inherit;
+    padding: 0.3rem 0.5rem;
+  }
+  label input:not([type='checkbox']) {
     font: inherit;
     padding: 0.3rem 0.5rem;
     width: 10rem;

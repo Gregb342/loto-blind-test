@@ -1,6 +1,7 @@
 <script lang="ts">
   import { buildElements } from '../generator/elements'
-  import { CELLS_PER_CARD, LIMITS } from '../generator/generate'
+  import { LIMITS } from '../generator/generate'
+  import { MIN_ELEMENTS } from '../generator/layout'
   import { duplicateKeys, makeRow, type TrackRow } from './tracks'
 
   let {
@@ -13,7 +14,7 @@
   const incomplete = $derived(rows.filter((r) => r.title.trim() === '' || r.artist.trim() === '').length)
   const elementCount = $derived(buildElements(rows).length)
   const blocking = $derived(
-    incomplete > 0 || rows.length > LIMITS.maxTracks || elementCount < CELLS_PER_CARD,
+    incomplete > 0 || rows.length > LIMITS.maxTracks || elementCount < MIN_ELEMENTS,
   )
 
   function swap(row: TrackRow) {
@@ -81,8 +82,8 @@
   {#if incomplete > 0}
     <p class="error">{incomplete} ligne{incomplete > 1 ? 's' : ''} sans titre ou sans artiste.</p>
   {/if}
-  {#if elementCount < CELLS_PER_CARD}
-    <p class="error">Il faut au moins {CELLS_PER_CARD} titres et artistes distincts pour remplir un carton.</p>
+  {#if elementCount < MIN_ELEMENTS}
+    <p class="error">Il faut au moins {MIN_ELEMENTS} titres et artistes distincts pour remplir un carton (3×9 avec cases vides).</p>
   {/if}
   {#if rows.length < LIMITS.recommendedMinTracks && !blocking}
     <p class="warning">Moins de {LIMITS.recommendedMinTracks} morceaux : les parties seront courtes.</p>

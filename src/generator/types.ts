@@ -18,6 +18,6 @@ export interface CardElement {
 export interface Card {
   /** 1-based card number, printed on the card ("Carton n° 12"). */
   number: number
-  /** Grid cells, row by row. */
-  rows: CardElement[][]
+  /** Grid cells, row by row; null is an empty cell. */
+  rows: (CardElement | null)[][]
 }
