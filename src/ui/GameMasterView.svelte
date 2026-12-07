@@ -84,15 +84,13 @@
     margin: 1rem 0;
   }
   label input {
-    font: inherit;
     font-size: 1.5rem;
-    padding: 0.3rem 0.5rem;
     width: 8rem;
   }
   .card {
     padding: 1rem;
-    background: #f1eff4;
-    border-radius: 8px;
+    background: var(--surface-alt);
+    border-radius: var(--radius-small);
     overflow-x: auto;
   }
   .lists {

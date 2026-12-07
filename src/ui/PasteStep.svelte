@@ -34,7 +34,7 @@
   textarea {
     width: 100%;
     box-sizing: border-box;
-    font: inherit;
     padding: 0.75rem;
+    resize: vertical;
   }
 </style>

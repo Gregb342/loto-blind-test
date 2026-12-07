@@ -94,8 +94,6 @@
     font-weight: 600;
   }
   select {
-    font: inherit;
-    padding: 0.3rem 0.5rem;
     min-width: 14rem;
   }
   table {
@@ -107,7 +105,7 @@
   td {
     text-align: left;
     padding: 0.25rem 0.5rem;
-    border-bottom: 1px solid #e4e1ea;
+    border-bottom: 1px solid var(--border);
   }
   th {
     color: var(--muted);

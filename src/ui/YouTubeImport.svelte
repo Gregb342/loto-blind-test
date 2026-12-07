@@ -66,7 +66,5 @@
   }
   input {
     flex: 1 1 20rem;
-    font: inherit;
-    padding: 0.4rem 0.6rem;
   }
 </style>

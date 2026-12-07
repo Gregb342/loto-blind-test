@@ -1,23 +1,75 @@
+/*
+ * Look of the app screen (not the PDF). Components only use the variables below,
+ * so a theme is a set of variable values plus a few flourishes.
+ */
 :root {
-  --text: #1d1b20;
-  --muted: #6b6375;
-  --bg: #ffffff;
-  --accent: #5b3cc4;
+  --bg: #f6f7f1;
+  --surface: #ffffff;
+  --surface-alt: #eef1e4;
+  --text: #1f2318;
+  --muted: #646b58;
+  --border: #d6dbc8;
+  --accent: #5d7f1f;
+  --accent-strong: #4a6716;
+  --accent-contrast: #ffffff;
+  --accent-soft: #e8efd6;
+  --header-bg: transparent;
+  --header-text: var(--accent);
+  --header-hint: var(--muted);
+  --focus: rgb(93 127 31 / 0.35);
   --error: #b3261e;
   --error-bg: #fdecea;
   --warning: #8a5a00;
-  --warning-bg: #fff6e0;
-  font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
+  --warning-bg: #fff4d6;
+  --radius: 12px;
+  --radius-small: 8px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.05);
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* The card preview imitates paper, whatever the theme. */
+  --card-paper: #ffffff;
+  --card-ink: #1d1b20;
+  --card-frame: var(--accent);
+  --card-cell-border: #2b2b2b;
+  --card-empty: #e9ece0;
+  --card-title: var(--accent);
+
+  font: 16px/1.5 var(--font);
   color: var(--text);
   background: var(--bg);
+  color-scheme: light;
 }
 
 body {
   margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
 }
 
-h1 {
-  margin-bottom: 0;
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+/* Every step and import block is a panel. */
+main section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.5rem 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .hint {
@@ -25,12 +77,21 @@ h1 {
   margin-top: 0.25rem;
 }
 
+.error,
+.warning {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-small);
+  border-left: 4px solid currentColor;
+}
+
 .error {
   color: var(--error);
+  background: var(--error-bg);
 }
 
 .warning {
   color: var(--warning);
+  background: var(--warning-bg);
 }
 
 .actions {
@@ -38,32 +99,215 @@ h1 {
   gap: 0.5rem;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   margin-top: 1rem;
 }
 
-button {
+code {
+  background: var(--surface-alt);
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+}
+
+/* Form fields */
+input:not([type='checkbox'], [type='radio'], [type='file']),
+select,
+textarea {
   font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  padding: 0.4rem 0.6rem;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+input[type='file'] {
+  font: inherit;
+  color: var(--muted);
+}
+
+input[type='file']::file-selector-button {
+  font: inherit;
+  margin-right: 0.75rem;
   padding: 0.45rem 1rem;
-  border-radius: 6px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: white;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
   cursor: pointer;
 }
 
+/* Buttons */
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 1.15rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+}
+
+button:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
 button.secondary {
-  background: white;
+  background: var(--surface);
   color: var(--accent);
 }
 
+button.secondary:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
 button.icon {
-  padding: 0.2rem 0.5rem;
-  background: white;
+  padding: 0.2rem 0.55rem;
+  background: transparent;
   color: var(--muted);
-  border-color: #ccc;
+  border-color: var(--border);
+  border-radius: var(--radius-small);
+  font-weight: normal;
+}
+
+button.icon:hover:not(:disabled) {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--text);
 }
 
 button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------- Themes */
+
+/* A. "Verger": the green of Léa's alpha cards, light and sober (default values above). */
+[data-theme='verger'] h1 {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-weight: 900;
+}
+
+/* B. "Soirée": dark, neon pink and cyan, for a party night. */
+[data-theme='soiree'] {
+  --bg: #13102a;
+  --surface: #1e1a3c;
+  --surface-alt: #2a2550;
+  --text: #f1eeff;
+  --muted: #a9a3cc;
+  --border: #36305f;
+  --accent: #ff4fa3;
+  --accent-strong: #ff2f8f;
+  --accent-contrast: #1a0f24;
+  --accent-soft: #3a2450;
+  --header-text: #ffffff;
+  --header-hint: #c9c3ee;
+  --focus: rgb(255 79 163 / 0.4);
+  --error: #ff8a80;
+  --error-bg: #3d1b2a;
+  --warning: #ffd37a;
+  --warning-bg: #3a2f1c;
+  --shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+  --card-frame: #ff4fa3;
+  --card-title: #c2186b;
+  --card-empty: #f3e6ef;
+  color-scheme: dark;
+}
+
+[data-theme='soiree'] body {
+  background:
+    radial-gradient(60rem 30rem at 10% -10%, rgb(255 79 163 / 0.22), transparent 60%),
+    radial-gradient(50rem 30rem at 100% 0%, rgb(61 224 224 / 0.16), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+[data-theme='soiree'] h1 {
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  background: linear-gradient(90deg, #ff4fa3, #b57cff 55%, #3de0e0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+[data-theme='soiree'] h2 {
+  color: #ffffff;
+}
+
+/* C. "Kermesse": cream paper, tomato red, yellow and blue, like a village fête. */
+[data-theme='kermesse'] {
+  --bg: #fff7e8;
+  --surface: #fffdf7;
+  --surface-alt: #fdf0d5;
+  --text: #2a2118;
+  --muted: #7a6a58;
+  --border: #ecdcbc;
+  --accent: #d9402b;
+  --accent-strong: #b8321f;
+  --accent-contrast: #ffffff;
+  --accent-soft: #fde4dc;
+  --header-bg: #2a5bd7;
+  --header-pattern:
+    radial-gradient(circle at 88% 30%, #ffc93c 0 10px, transparent 11px),
+    radial-gradient(circle at 94% 70%, #d9402b 0 7px, transparent 8px),
+    radial-gradient(circle at 80% 78%, #ffffff 0 5px, transparent 6px),
+    radial-gradient(circle at 72% 22%, #ffffff 0 4px, transparent 5px),
+    radial-gradient(circle at 97% 15%, #ffffff 0 3px, transparent 4px);
+  --header-text: #ffffff;
+  --header-hint: #dfe7ff;
+  --focus: rgb(217 64 43 / 0.3);
+  --radius: 18px;
+  --shadow: 0 3px 0 #ecdcbc;
+  --card-frame: #2a5bd7;
+  --card-title: #d9402b;
+  --card-empty: #ffe9a8;
+}
+
+[data-theme='kermesse'] h1 {
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+[data-theme='kermesse'] h2 {
+  color: #2a5bd7;
+}
+
+[data-theme='kermesse'] main section {
+  border-width: 2px;
 }
