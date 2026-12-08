@@ -132,8 +132,6 @@
     font-weight: 600;
   }
   select {
-    font: inherit;
-    padding: 0.3rem 0.5rem;
     max-width: 100%;
   }
   .start {

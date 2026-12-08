@@ -112,8 +112,10 @@
   td input {
     width: 100%;
     box-sizing: border-box;
-    font: inherit;
     padding: 0.3rem 0.5rem;
+  }
+  tbody tr:not(.note):hover td {
+    background: var(--surface-alt);
   }
   input.empty {
     border-color: var(--error);

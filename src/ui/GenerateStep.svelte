@@ -190,27 +190,28 @@
     gap: 0.5rem;
     padding-bottom: 0.35rem;
   }
-  label select {
-    font: inherit;
-    padding: 0.3rem 0.5rem;
-  }
-  label input:not([type='checkbox']) {
-    font: inherit;
-    padding: 0.3rem 0.5rem;
+  label input:not([type='checkbox'], [type='radio']) {
     width: 10rem;
   }
   .result {
+    padding: 0.75rem 1rem;
+    background: var(--accent-soft);
+    border-radius: var(--radius-small);
     display: flex;
     align-items: center;
     gap: 1rem;
     flex-wrap: wrap;
+    justify-content: space-between;
     margin: 1.5rem 0 1rem;
+  }
+  .result p {
+    margin: 0;
   }
   .duration {
     margin-bottom: 1.5rem;
     padding: 0.75rem 1rem;
-    border: 1px solid #e0dce8;
-    border-radius: 8px;
+    background: var(--surface-alt);
+    border-radius: var(--radius-small);
   }
   .duration h3 {
     margin: 0 0 0.5rem;
@@ -231,7 +232,8 @@
     flex-wrap: wrap;
     gap: 1rem;
     padding: 1rem;
-    background: #f1eff4;
-    border-radius: 8px;
+    background: var(--surface-alt);
+    border-radius: var(--radius-small);
+    justify-content: center;
   }
 </style>

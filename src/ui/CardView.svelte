@@ -47,23 +47,31 @@
   .card {
     display: inline-block;
     padding: 0.75rem;
-    background: white;
-    border-radius: 6px;
-    box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+    color: var(--card-ink);
+    background: var(--card-paper);
+    border: 2.5px solid var(--card-frame);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
   }
   header {
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
     margin-bottom: 0.4rem;
+  }
+  header strong {
+    color: var(--card-title);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
   }
   .grid {
     display: grid;
     grid-template-columns: repeat(var(--columns), auto);
-    border: 1.5px solid var(--text);
+    border: 1.5px solid var(--card-cell-border);
   }
   .cell {
     box-sizing: border-box;
-    border: 0.5px solid var(--muted);
+    border: 0.5px solid var(--card-cell-border);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -74,6 +82,6 @@
     white-space: nowrap;
   }
   .cell.empty {
-    background: #e0e0e6;
+    background: var(--card-empty);
   }
 </style>

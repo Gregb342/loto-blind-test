@@ -43,10 +43,19 @@
 </script>
 
 <main>
-  <header>
-    <h1>Loto Blind Test</h1>
-    <p class="hint">Des cartons de loto dont les cases sont les titres et les artistes de votre playlist.</p>
-    <nav>
+  <header class="hero">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="29" height="29" rx="6" fill="none" stroke="currentColor" stroke-width="3" />
+        <rect x="7" y="7" width="7" height="7" rx="1.5" fill="currentColor" />
+        <rect x="18" y="7" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.35" />
+        <rect x="7" y="18" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.35" />
+        <circle cx="21.5" cy="21.5" r="4" fill="currentColor" />
+      </svg>
+      <h1>Loto Blind Test</h1>
+    </div>
+    <p class="tagline">Des cartons de loto dont les cases sont les titres et les artistes de votre playlist.</p>
+    <nav class="tabs">
       <button class:secondary={view !== 'make'} onclick={() => (view = 'make')}>Créer des cartons</button>
       <button class:secondary={view !== 'game-master'} onclick={() => (view = 'game-master')}>
         Afficher un carton (MJ)
@@ -77,16 +86,55 @@
 <style>
   main {
     max-width: 60rem;
-    margin: 2rem auto 4rem;
-    padding: 0 1rem;
+    margin: 0 auto 4rem;
+    padding: 1.5rem 1rem 0;
   }
-  header {
+  .hero {
     margin-bottom: 1.5rem;
+    padding: 1.5rem 1.5rem 1.25rem;
+    color: var(--header-text);
+    background: var(--header-pattern, none), var(--header-bg);
+    border-radius: var(--radius);
   }
-  nav {
+  .brand {
     display: flex;
-    gap: 0.5rem;
-    margin-top: 1rem;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .logo {
+    width: 2.4rem;
+    height: 2.4rem;
+    flex: none;
+    color: var(--header-text);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 5vw, 2.6rem);
+  }
+  .tagline {
+    margin: 0.4rem 0 0;
+    color: var(--header-hint);
+  }
+  .tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 1.25rem;
+    padding: 0.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  .tabs button {
+    border-color: transparent;
+  }
+  .tabs button.secondary {
+    background: transparent;
+    color: var(--muted);
+  }
+  .tabs button.secondary:hover {
+    color: var(--text);
+    background: var(--surface-alt);
   }
   .resumed {
     display: flex;
@@ -96,7 +144,8 @@
     flex-wrap: wrap;
     margin-bottom: 1.5rem;
     padding: 0.6rem 1rem;
-    background: #eef3ff;
-    border-radius: 8px;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
   }
 </style>
