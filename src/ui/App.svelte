@@ -91,13 +91,10 @@
   }
   .hero {
     margin-bottom: 1.5rem;
-    padding: 1.5rem 0 0.5rem;
+    padding: 1.5rem 1.5rem 1.25rem;
     color: var(--header-text);
     background: var(--header-pattern, none), var(--header-bg);
     border-radius: var(--radius);
-  }
-  :global([data-theme='kermesse']) .hero {
-    padding: 1.5rem 1.5rem 1.25rem;
   }
   .brand {
     display: flex;
@@ -109,9 +106,6 @@
     height: 2.4rem;
     flex: none;
     color: var(--header-text);
-  }
-  :global([data-theme='soiree']) .logo {
-    color: var(--accent);
   }
   h1 {
     margin: 0;
