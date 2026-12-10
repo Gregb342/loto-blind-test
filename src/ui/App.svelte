@@ -5,6 +5,7 @@
   import PasteStep from './PasteStep.svelte'
   import ReviewStep from './ReviewStep.svelte'
   import { browserStore, clearSession, loadSession, saveSession, type GenerationSettings } from './storage'
+  import { THEMES, applyTheme, loadTheme, saveTheme, type ThemeId } from './theme'
   import { makeRow, type TrackRow } from './tracks'
 
   type Step = 'paste' | 'review' | 'generate'
@@ -21,6 +22,13 @@
   let showResumed = $state(resumed)
   let view = $state<'make' | 'game-master'>('make')
   const TITLE = 'Loto Blind Test'
+
+  // Look of the screen, remembered in this browser.
+  let theme = $state<ThemeId>(loadTheme(store))
+  $effect(() => {
+    applyTheme(theme)
+    saveTheme(store, theme)
+  })
 
   // Saves the list and the settings on every change, in this browser only.
   $effect(() => {
@@ -44,6 +52,12 @@
 
 <main>
   <header class="hero">
+    <label class="theme-picker">
+      Look
+      <select bind:value={theme}>
+        {#each THEMES as option (option.id)}<option value={option.id}>{option.label}</option>{/each}
+      </select>
+    </label>
     <div class="brand">
       <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
         <rect x="1.5" y="1.5" width="29" height="29" rx="6" fill="none" stroke="currentColor" stroke-width="3" />
@@ -90,8 +104,9 @@
     padding: 1.5rem 1rem 0;
   }
   .hero {
+    position: relative;
     margin-bottom: 1.5rem;
-    padding: 1.5rem 1.5rem 1.25rem;
+    padding: var(--hero-padding);
     color: var(--header-text);
     background: var(--header-pattern, none), var(--header-bg);
     border-radius: var(--radius);
@@ -105,7 +120,32 @@
     width: 2.4rem;
     height: 2.4rem;
     flex: none;
-    color: var(--header-text);
+    color: var(--logo);
+  }
+  .theme-picker {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--header-hint);
+  }
+  .theme-picker select {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.85rem;
+  }
+  @media (max-width: 40rem) {
+    .theme-picker {
+      position: static;
+      justify-content: flex-end;
+      margin-bottom: 0.5rem;
+    }
+    .tabs {
+      border-radius: var(--radius);
+    }
   }
   h1 {
     margin: 0;

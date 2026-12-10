@@ -22,6 +22,12 @@
     radial-gradient(circle at 97% 15%, #ffffff 0 3px, transparent 4px);
   --header-text: #ffffff;
   --header-hint: #dfe7ff;
+  --heading: #2a5bd7;
+  --logo: var(--header-text);
+  --hero-padding: 1.5rem 1.5rem 1.25rem;
+  --panel-border-width: 2px;
+  --title-transform: uppercase;
+  --title-spacing: 0.04em;
   --focus: rgb(217 64 43 / 0.3);
   --error: #b3261e;
   --error-bg: #fdecea;
@@ -218,17 +224,99 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* "Kermesse" look, chosen by Léa: cream paper, tomato red, yellow and blue. */
 h1 {
   font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: var(--title-transform);
+  letter-spacing: var(--title-spacing);
 }
 
 h2 {
-  color: var(--header-bg);
+  color: var(--heading);
 }
 
 main section {
-  border-width: 2px;
+  border-width: var(--panel-border-width);
+}
+
+/* ---------------------------------------------------------------- Looks
+ * Kermesse (chosen by Léa) is the default, in :root above. The others only
+ * override variables, picked from the menu in the header (data-theme on <html>).
+ */
+
+/* Verger: the green of Léa's alpha cards, light and sober. */
+[data-theme='verger'] {
+  --bg: #f6f7f1;
+  --surface: #ffffff;
+  --surface-alt: #eef1e4;
+  --text: #1f2318;
+  --muted: #646b58;
+  --border: #d6dbc8;
+  --accent: #5d7f1f;
+  --accent-strong: #4a6716;
+  --accent-contrast: #ffffff;
+  --accent-soft: #e8efd6;
+  --header-bg: transparent;
+  --header-pattern: none;
+  --header-text: #5d7f1f;
+  --header-hint: #646b58;
+  --heading: #1f2318;
+  --hero-padding: 1.5rem 0 0.5rem;
+  --panel-border-width: 1px;
+  --title-spacing: 0.02em;
+  --focus: rgb(93 127 31 / 0.35);
+  --radius: 12px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.05);
+  --card-frame: #5d7f1f;
+  --card-title: #5d7f1f;
+  --card-empty: #e9ece0;
+}
+
+/* Soirée: dark, neon pink and cyan, for a party night. */
+[data-theme='soiree'] {
+  --bg: #13102a;
+  --surface: #1e1a3c;
+  --surface-alt: #2a2550;
+  --text: #f1eeff;
+  --muted: #a9a3cc;
+  --border: #36305f;
+  --accent: #ff4fa3;
+  --accent-strong: #ff2f8f;
+  --accent-contrast: #1a0f24;
+  --accent-soft: #3a2450;
+  --header-bg: transparent;
+  --header-pattern: none;
+  --header-text: #ffffff;
+  --header-hint: #c9c3ee;
+  --heading: #ffffff;
+  --logo: #ff4fa3;
+  --hero-padding: 1.5rem 0 0.5rem;
+  --panel-border-width: 1px;
+  --title-transform: none;
+  --title-spacing: 0.01em;
+  --focus: rgb(255 79 163 / 0.4);
+  --error: #ff8a80;
+  --error-bg: #3d1b2a;
+  --warning: #ffd37a;
+  --warning-bg: #3a2f1c;
+  --radius: 12px;
+  --shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+  --card-frame: #ff4fa3;
+  --card-title: #c2186b;
+  --card-empty: #f3e6ef;
+  color-scheme: dark;
+}
+
+[data-theme='soiree'] body {
+  background:
+    radial-gradient(60rem 30rem at 10% -10%, rgb(255 79 163 / 0.22), transparent 60%),
+    radial-gradient(50rem 30rem at 100% 0%, rgb(61 224 224 / 0.16), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+[data-theme='soiree'] h1 {
+  background: linear-gradient(90deg, #ff4fa3, #b57cff 55%, #3de0e0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
