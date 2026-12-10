@@ -5,6 +5,7 @@
   import type { Card, Track } from '../generator/types'
   import CardView from './CardView.svelte'
   import { browserStore, saveGeneration, type GenerationSettings } from './storage'
+  import { loadTheme } from './theme'
   import { newSeed } from './tracks'
 
   let {
@@ -81,8 +82,12 @@
     error = ''
     try {
       // Loaded on demand: pdf-lib and the fonts stay out of the initial page.
-      const { exportCardsPdf } = await import('../render/export-pdf')
-      const blob = await exportCardsPdf(cards, { title: TITLE })
+      const [{ exportCardsPdf }, { CARD_STYLES }] = await Promise.all([
+        import('../render/export-pdf'),
+        import('../render/card-style'),
+      ])
+      // The cards take the colors of the look chosen in the menu.
+      const blob = await exportCardsPdf(cards, { title: TITLE, style: CARD_STYLES[loadTheme(browserStore())] })
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url

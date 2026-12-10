@@ -1,6 +1,7 @@
 import fontkit from '@pdf-lib/fontkit'
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 import type { Card } from '../generator/types'
+import { CARD_STYLES, type CardStyle } from './card-style'
 import { fitText } from './fit-text'
 
 export interface PdfFonts {
@@ -13,18 +14,22 @@ export interface PdfFonts {
 export interface PdfOptions {
   /** Header of each card. */
   title: string
+  /** Colors of the cards, matching the look chosen on the site (Kermesse by default). */
+  style?: CardStyle
 }
 
 const A4 = { width: 595.28, height: 841.89 }
 const CARDS_PER_PAGE = 2
 const MARGIN = 28
 const CARD_GAP = 28
-const HEADER_HEIGHT = 34
+const HEADER_HEIGHT = 30
 const CELL_PADDING = 6
+/** Space between the rounded frame and the grid. */
+const FRAME_PADDING = 10
+const FRAME_RADIUS = 10
 const INK = rgb(0.11, 0.11, 0.13)
-const LINE = rgb(0.35, 0.35, 0.4)
-/** Default look of an empty cell; the final style is chosen in J5. */
-const EMPTY_FILL = rgb(0.88, 0.88, 0.9)
+const LINE = rgb(0.17, 0.17, 0.17)
+const CUT_LINE = rgb(0.6, 0.6, 0.6)
 
 /** Builds the cards PDF: A4 portrait, 2 cards per page, fonts embedded in full (pdf-lib subsetting drops glyphs of Inter). */
 export async function buildCardsPdf(cards: readonly Card[], fonts: PdfFonts, options: PdfOptions): Promise<Uint8Array> {
@@ -35,13 +40,15 @@ export async function buildCardsPdf(cards: readonly Card[], fonts: PdfFonts, opt
   const regular = await doc.embedFont(fonts.regular, { subset: false })
   const bold = await doc.embedFont(fonts.bold, { subset: false })
 
+  const style = options.style ?? CARD_STYLES.kermesse
   const slotHeight = (A4.height - 2 * MARGIN - (CARDS_PER_PAGE - 1) * CARD_GAP) / CARDS_PER_PAGE
   let page: PDFPage | undefined
   cards.forEach((card, index) => {
     const slot = index % CARDS_PER_PAGE
     if (slot === 0) page = doc.addPage([A4.width, A4.height])
     const top = A4.height - MARGIN - slot * (slotHeight + CARD_GAP)
-    drawCard(page!, card, { x: MARGIN, top, width: A4.width - 2 * MARGIN, height: slotHeight }, regular, bold, options)
+    if (slot > 0) drawCutLine(page!, top + CARD_GAP / 2)
+    drawCard(page!, card, { x: MARGIN, top, width: A4.width - 2 * MARGIN, height: slotHeight }, regular, bold, options.title, style)
   })
   return doc.save()
 }
@@ -53,10 +60,39 @@ interface Box {
   height: number
 }
 
-function drawCard(page: PDFPage, card: Card, box: Box, regular: PDFFont, bold: PDFFont, options: PdfOptions) {
+/** Dashed line across the page, between two cards, to cut along. */
+function drawCutLine(page: PDFPage, y: number) {
+  page.drawLine({
+    start: { x: MARGIN / 2, y },
+    end: { x: A4.width - MARGIN / 2, y },
+    thickness: 0.75,
+    color: CUT_LINE,
+    dashArray: [6, 4],
+  })
+}
+
+/** Rounded rectangle outline; pdf-lib's drawRectangle has no radius. */
+function drawRoundedFrame(page: PDFPage, box: Box, color: CardStyle['frame']) {
+  const { width: w, height: h } = box
+  const r = FRAME_RADIUS
+  const path =
+    `M ${r} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w} ${r} V ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} ` +
+    `H ${r} A ${r} ${r} 0 0 1 0 ${h - r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`
+  // SVG paths are drawn downwards from (x, y): y is the top of the box.
+  page.drawSvgPath(path, { x: box.x, y: box.top, borderColor: color, borderWidth: 2.5 })
+}
+
+function drawCard(page: PDFPage, card: Card, frame: Box, regular: PDFFont, bold: PDFFont, title: string, style: CardStyle) {
+  drawRoundedFrame(page, frame, style.frame)
+  const box: Box = {
+    x: frame.x + FRAME_PADDING,
+    top: frame.top - FRAME_PADDING,
+    width: frame.width - 2 * FRAME_PADDING,
+    height: frame.height - 2 * FRAME_PADDING,
+  }
   // Header: occasion title on the left, card number on the right.
   const headerBaseline = box.top - HEADER_HEIGHT + 10
-  page.drawText(options.title, { x: box.x, y: headerBaseline, size: 18, font: bold, color: INK })
+  page.drawText(title.toLocaleUpperCase('fr-FR'), { x: box.x, y: headerBaseline, size: 17, font: bold, color: style.title })
   const numberText = `Carton n° ${card.number}`
   const numberSize = 13
   page.drawText(numberText, {
@@ -86,7 +122,7 @@ function drawCard(page: PDFPage, card: Card, box: Box, regular: PDFFont, bold: P
         height: cellHeight,
         borderColor: LINE,
         borderWidth: 0.75,
-        color: element ? undefined : EMPTY_FILL,
+        color: element ? undefined : style.empty,
       })
       if (!element) continue
       drawCellText(page, element.label, x, y, cellWidth, cellHeight, regular)
