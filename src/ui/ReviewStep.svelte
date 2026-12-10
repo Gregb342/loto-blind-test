@@ -6,9 +6,10 @@
 
   let {
     rows = $bindable(),
+    dropped = [],
     onback,
     onnext,
-  }: { rows: TrackRow[]; onback: () => void; onnext: () => void } = $props()
+  }: { rows: TrackRow[]; dropped?: readonly TrackRow[]; onback: () => void; onnext: () => void } = $props()
 
   const duplicates = $derived(duplicateKeys(rows))
   const incomplete = $derived(rows.filter((r) => r.title.trim() === '' || r.artist.trim() === '').length)
@@ -79,6 +80,22 @@
   {#if rows.length > LIMITS.maxTracks}
     <p class="error">{LIMITS.maxTracks} morceaux au maximum : retirez-en {rows.length - LIMITS.maxTracks}.</p>
   {/if}
+  {#if dropped.length > 0}
+    <div class="warning dropped">
+      <p>
+        La playlist dépassait {LIMITS.maxTracks} morceaux : seuls les {LIMITS.maxTracks} premiers ont été gardés,
+        {dropped.length} morceau{dropped.length > 1 ? 'x n’ont' : ' n’a'} pas été ajouté{dropped.length > 1 ? 's' : ''}.
+      </p>
+      <details>
+        <summary>Voir {dropped.length > 1 ? `les ${dropped.length} morceaux écartés` : 'le morceau écarté'}</summary>
+        <ol start={LIMITS.maxTracks + 1}>
+          {#each dropped as row (row.key)}
+            <li>{row.artist || '?'} – {row.title || '?'}</li>
+          {/each}
+        </ol>
+      </details>
+    </div>
+  {/if}
   {#if incomplete > 0}
     <p class="error">{incomplete} ligne{incomplete > 1 ? 's' : ''} sans titre ou sans artiste.</p>
   {/if}
@@ -137,6 +154,18 @@
   .row-actions {
     white-space: nowrap;
     width: 5rem;
+  }
+  .dropped p {
+    margin: 0 0 0.4rem;
+  }
+  .dropped ol {
+    margin: 0.4rem 0 0;
+    max-height: 16rem;
+    overflow-y: auto;
+  }
+  .dropped summary {
+    cursor: pointer;
+    font-weight: 600;
   }
   .toolbar {
     display: flex;
