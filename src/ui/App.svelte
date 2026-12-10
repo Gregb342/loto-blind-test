@@ -6,7 +6,8 @@
   import ReviewStep from './ReviewStep.svelte'
   import { browserStore, clearSession, loadSession, saveSession, type GenerationSettings } from './storage'
   import { THEMES, applyTheme, loadTheme, saveTheme, type ThemeId } from './theme'
-  import { makeRow, type TrackRow } from './tracks'
+  import { LIMITS } from '../generator/generate'
+  import { makeRow, truncateRows, type TrackRow } from './tracks'
 
   type Step = 'paste' | 'review' | 'generate'
 
@@ -17,7 +18,10 @@
   // Back from the Spotify sign-in page: show the import step, where the sign-in completes.
   const spotifyCallback = /[?&](code|error)=/.test(location.search)
   let step = $state<Step>(resumed && !spotifyCallback ? 'review' : 'paste')
-  let rows = $state<TrackRow[]>(resumed ? saved!.tracks.map((t) => makeRow(t)) : [])
+  // Beyond the maximum, only the first tracks of the playlist are kept; the review step lists the others.
+  const initial = truncateRows(resumed ? saved!.tracks.map((t) => makeRow(t)) : [], LIMITS.maxTracks)
+  let rows = $state<TrackRow[]>(initial.kept)
+  let dropped = $state<TrackRow[]>(initial.dropped)
   let settings = $state<GenerationSettings | undefined>(saved?.settings)
   let showResumed = $state(resumed)
   let view = $state<'make' | 'game-master'>('make')
@@ -37,13 +41,16 @@
   })
 
   function onparsed(lines: ParsedLine[]) {
-    rows = lines.length > 0 ? lines.map((line) => makeRow(line)) : [makeRow()]
+    const { kept, dropped: left } = truncateRows(lines.map((line) => makeRow(line)), LIMITS.maxTracks)
+    rows = kept.length > 0 ? kept : [makeRow()]
+    dropped = left
     showResumed = false
     step = 'review'
   }
 
   function startOver() {
     rows = []
+    dropped = []
     showResumed = false
     if (store) clearSession(store)
     step = 'paste'
@@ -90,7 +97,7 @@
   {#if step === 'paste'}
     <PasteStep {onparsed} />
   {:else if step === 'review'}
-    <ReviewStep bind:rows onback={() => (step = 'paste')} onnext={() => (step = 'generate')} />
+    <ReviewStep bind:rows {dropped} onback={() => (step = 'paste')} onnext={() => (step = 'generate')} />
   {:else}
     <GenerateStep tracks={$state.snapshot(rows)} bind:settings onback={() => (step = 'review')} />
   {/if}

@@ -30,3 +30,11 @@ export function duplicateKeys(rows: readonly TrackRow[]): Set<number> {
 export function newSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0]
 }
+
+/**
+ * Keeps the first `max` rows, in playlist order, and returns the rest apart
+ * so that the review step can list what was left out.
+ */
+export function truncateRows<T>(rows: readonly T[], max: number): { kept: T[]; dropped: T[] } {
+  return { kept: rows.slice(0, max), dropped: rows.slice(max) }
+}
